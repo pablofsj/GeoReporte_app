@@ -371,10 +371,3 @@ Diagramas y capturas anotadas para el informe: `docs/diagramas/arquitectura_geor
   intensivo conviene un proxy o respetar la política de uso (1 req/s); la app hace debounce.
 - **Paquete limpio**: no se versionan `node_modules/`, `www/`, `dist/`, `.angular/`, `.gradle/` ni
   `android/app/build/`. El proyecto se reconstruye con `npm install`.
-
-## Entregables
-
-- `GeoReporte_app/` — proyecto Ionic + Capacitor ejecutable, con README y AGENTS.md.
-- `GeoReporte/INFORME_TECNICO.docx` — informe técnico Arial 12, interlineado 1,15, justificado,
-  páginas numeradas, Partes A–D con diagramas, fragmentos de código, tabla comparativa y capturas.
-- `GeoReporte/GUION_PRESENTACION.docx` — guion para la presentación oral en video (5–8 min).
