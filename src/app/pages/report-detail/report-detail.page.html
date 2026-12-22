@@ -1,0 +1,156 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/reportes" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="loading-box" *ngIf="!report() && (reports.loading() || !reports.initialized())">
+    <ion-spinner name="crescent"></ion-spinner>
+    <span>Cargando reporte…</span>
+  </div>
+
+  <div class="empty-state" *ngIf="!report() && reports.initialized() && !reports.loading()">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <h2>Reporte no encontrado</h2>
+    <p>El reporte pudo haber sido eliminado o pertenece a otra sesión.</p>
+    <ion-button color="primary" routerLink="/tabs/reportes">Volver al listado</ion-button>
+  </div>
+
+  <ng-container *ngIf="report() as item">
+    <div class="detail-photo" *ngIf="item.photo; else noPhoto">
+      <img [src]="item.photo" [alt]="'Evidencia fotográfica de ' + item.title" />
+    </div>
+    <ng-template #noPhoto>
+      <div class="detail-photo detail-photo--empty">
+        <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+        <span>Sin evidencia fotográfica</span>
+      </div>
+    </ng-template>
+
+    <div class="detail-body">
+      <div class="title-row">
+        <h1>{{ item.title }}</h1>
+        <span class="sync-badge sync-badge--{{ item.syncState }}">{{ syncStateLabel(item) }}</span>
+      </div>
+
+      <div class="chip-row">
+        <ion-chip class="status-chip--{{ item.status }}">{{ statusLabel(item.status) }}</ion-chip>
+        <ion-chip class="priority-chip--{{ item.priority }}">Prioridad {{ priorityLabel(item.priority) }}</ion-chip>
+        <ion-chip class="category-chip">{{ categoryLabel(item.category) }}</ion-chip>
+      </div>
+
+      <p class="description">{{ item.description }}</p>
+
+      <div class="sync-error" *ngIf="item.syncError" role="alert">
+        <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+        <span>{{ item.syncError }}</span>
+      </div>
+
+      <ion-card class="detail-card">
+        <ion-card-content>
+          <h2 class="card-title">Seguimiento</h2>
+          <label class="field-label" for="detail-status">Estado del reporte</label>
+          <ion-select
+            id="detail-status"
+            [value]="item.status"
+            interface="popover"
+            cancelText="Cancelar"
+            okText="Actualizar"
+            (ionChange)="changeStatus($event)"
+          >
+            <ion-select-option *ngFor="let status of statuses" [value]="status">
+              {{ statusLabels[status] }}
+            </ion-select-option>
+          </ion-select>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="detail-card">
+        <ion-card-content>
+          <h2 class="card-title">Ubicación y contexto</h2>
+
+          <div class="meta-row" *ngIf="item.address">
+            <ion-icon name="map-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Dirección</span>
+              <span class="meta-value">{{ item.address }}</span>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Coordenadas GPS</span>
+              <span class="meta-value">{{ formatCoordinates(item.latitude, item.longitude) }}</span>
+              <span class="meta-sub" *ngIf="item.accuracy !== undefined">Precisión ±{{ item.accuracy.toFixed(0) }} m</span>
+            </div>
+          </div>
+
+          <div class="meta-row" *ngIf="item.weather as currentWeather">
+            <ion-icon name="partly-sunny-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Clima al registrar</span>
+              <span class="meta-value">{{ currentWeather.temperature }} °C · {{ currentWeather.condition }}</span>
+            </div>
+          </div>
+
+          <ion-button
+            *ngIf="item.latitude !== undefined"
+            fill="outline"
+            color="primary"
+            size="small"
+            [href]="osmLink(item)"
+            target="_blank"
+            rel="noopener"
+          >
+            <ion-icon name="map-outline" slot="start"></ion-icon>
+            Ver en OpenStreetMap
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="detail-card">
+        <ion-card-content>
+          <h2 class="card-title">Trazabilidad</h2>
+          <div class="meta-row">
+            <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Creado</span>
+              <span class="meta-value">{{ formatDate(item.createdAt) }}</span>
+            </div>
+          </div>
+          <div class="meta-row">
+            <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Última actualización</span>
+              <span class="meta-value">{{ formatDate(item.updatedAt) }}</span>
+            </div>
+          </div>
+          <div class="meta-row">
+            <ion-icon name="cloud-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <span class="meta-label">Sincronización</span>
+              <span class="meta-value">{{ syncStateLabel(item) }}</span>
+              <span class="meta-sub" *ngIf="item.remoteId">ID remoto: {{ item.remoteId }}</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="detail-actions">
+        <ion-button color="primary" expand="block" (click)="editReport(item)">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          Editar reporte
+        </ion-button>
+        <ion-button color="danger" fill="outline" expand="block" (click)="confirmDelete(item)">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Eliminar reporte
+        </ion-button>
+      </div>
+    </div>
+  </ng-container>
+</ion-content>

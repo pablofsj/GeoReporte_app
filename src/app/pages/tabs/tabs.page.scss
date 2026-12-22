@@ -1,0 +1,28 @@
+.app-tab-bar {
+  --background: var(--gr-surface);
+  --border: 1px solid var(--gr-border);
+  --color: var(--gr-text-muted);
+  --color-selected: var(--gr-primary);
+  height: 64px;
+  padding: 2px var(--gr-space-2) env(safe-area-inset-bottom);
+
+  ion-tab-button {
+    --padding-top: 6px;
+    --padding-bottom: 6px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  ion-icon {
+    font-size: 23px;
+  }
+
+  ion-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 24px);
+    font-size: 10px;
+    border-radius: 999px;
+    padding: 2px 6px;
+  }
+}

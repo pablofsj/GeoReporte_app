@@ -1,0 +1,197 @@
+<form class="report-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <ion-card class="form-card">
+    <ion-card-content>
+      <h2 class="section-title">Datos de la incidencia</h2>
+      <p class="section-hint">Los campos marcados con * son obligatorios.</p>
+
+      <div class="field">
+        <label class="field-label" for="report-title">Título *</label>
+        <ion-input
+          id="report-title"
+          formControlName="title"
+          placeholder="Ej: Bache frente al paradero"
+          maxlength="80"
+          autocomplete="off"
+          [class.ion-invalid]="form.controls.title.invalid && form.controls.title.touched"
+          [class.ion-touched]="form.controls.title.touched"
+        ></ion-input>
+        <p class="field-error" *ngIf="form.controls.title.invalid && form.controls.title.touched">
+          <span *ngIf="form.controls.title.errors?.['required']">El título es obligatorio.</span>
+          <span *ngIf="form.controls.title.errors?.['minlength']">Usa al menos 5 caracteres.</span>
+          <span *ngIf="form.controls.title.errors?.['maxlength']">Máximo 80 caracteres.</span>
+        </p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="report-description">Descripción *</label>
+        <ion-textarea
+          id="report-description"
+          formControlName="description"
+          placeholder="Describe el problema, referencia y riesgo para los vecinos."
+          rows="4"
+          maxlength="500"
+          autoGrow="true"
+          [class.ion-invalid]="form.controls.description.invalid && form.controls.description.touched"
+          [class.ion-touched]="form.controls.description.touched"
+        ></ion-textarea>
+        <p
+          class="field-error"
+          *ngIf="form.controls.description.invalid && form.controls.description.touched"
+        >
+          <span *ngIf="form.controls.description.errors?.['required']">La descripción es obligatoria.</span>
+          <span *ngIf="form.controls.description.errors?.['minlength']">Describe con al menos 10 caracteres.</span>
+          <span *ngIf="form.controls.description.errors?.['maxlength']">Máximo 500 caracteres.</span>
+        </p>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label" for="report-category">Categoría *</label>
+          <ion-select
+            id="report-category"
+            formControlName="category"
+            interface="popover"
+            cancelText="Cancelar"
+            okText="Seleccionar"
+            [class.ion-invalid]="form.controls.category.invalid && form.controls.category.touched"
+            [class.ion-touched]="form.controls.category.touched"
+          >
+            <ion-select-option *ngFor="let key of categories" [value]="key">
+              {{ categoryLabels[key] }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="report-priority">Prioridad *</label>
+          <ion-select
+            id="report-priority"
+            formControlName="priority"
+            interface="popover"
+            cancelText="Cancelar"
+            okText="Seleccionar"
+            [class.ion-invalid]="form.controls.priority.invalid && form.controls.priority.touched"
+            [class.ion-touched]="form.controls.priority.touched"
+          >
+            <ion-select-option *ngFor="let key of priorities" [value]="key">
+              {{ priorityLabels[key] }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="form-card">
+    <ion-card-content>
+      <h2 class="section-title">Evidencia fotográfica</h2>
+      <p class="section-hint">La imagen se redimensiona y comprime antes de guardarse.</p>
+
+      <div class="photo-preview" *ngIf="photo() as preview">
+        <img [src]="preview" alt="Vista previa de la evidencia fotográfica" />
+        <ion-button
+          fill="clear"
+          color="danger"
+          size="small"
+          type="button"
+          (click)="removePhoto()"
+          aria-label="Quitar fotografía"
+        >
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Quitar foto
+        </ion-button>
+      </div>
+
+      <div class="action-row">
+        <ion-button
+          type="button"
+          fill="outline"
+          color="primary"
+          (click)="capture('camera')"
+          [disabled]="photoBusy()"
+        >
+          <ion-spinner *ngIf="photoBusy()" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!photoBusy()" name="camera-outline" slot="start"></ion-icon>
+          Tomar foto
+        </ion-button>
+        <ion-button
+          type="button"
+          fill="outline"
+          color="medium"
+          (click)="capture('gallery')"
+          [disabled]="photoBusy()"
+        >
+          <ion-icon name="images-outline" slot="start"></ion-icon>
+          Galería
+        </ion-button>
+      </div>
+      <p class="field-error" *ngIf="photoError()">{{ photoError() }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="form-card">
+    <ion-card-content>
+      <div class="location-head">
+        <h2 class="section-title">Ubicación y contexto</h2>
+        <ion-button
+          type="button"
+          fill="clear"
+          size="small"
+          (click)="locate()"
+          [disabled]="locating()"
+        >
+          <ion-spinner *ngIf="locating()" name="dots" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!locating()" name="locate-outline" slot="start"></ion-icon>
+          Actualizar GPS
+        </ion-button>
+      </div>
+      <p class="section-hint">Las coordenadas, dirección y clima se obtienen automáticamente.</p>
+
+      <div class="location-box" *ngIf="location() as pos">
+        <div class="location-line">
+          <ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>
+          <span>{{ pos.latitude.toFixed(5) }}, {{ pos.longitude.toFixed(5) }}</span>
+        </div>
+        <div class="location-meta">Precisión: ±{{ pos.accuracy.toFixed(0) }} m</div>
+      </div>
+      <div class="location-box location-box--empty" *ngIf="!location() && !locating()">
+        Sin coordenadas GPS todavía.
+      </div>
+
+      <div class="enrich-box" *ngIf="enriching()">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Consultando dirección y clima…</span>
+      </div>
+      <div class="enrich-box" *ngIf="!enriching() && address()">
+        <ion-icon name="map-outline" aria-hidden="true"></ion-icon>
+        <span>{{ address() }}</span>
+      </div>
+      <div class="enrich-box" *ngIf="!enriching() && weather() as currentWeather">
+        <ion-icon name="partly-sunny-outline" aria-hidden="true"></ion-icon>
+        <span>{{ currentWeather.temperature }} °C · {{ currentWeather.condition }}</span>
+      </div>
+      <p class="field-error" *ngIf="geoError()">{{ geoError() }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="submit-error" *ngIf="formError()" role="alert">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <span>{{ formError() }}</span>
+  </div>
+
+  <div class="action-row action-row--footer">
+    <ion-button
+      type="button"
+      fill="outline"
+      color="medium"
+      (click)="cancel()"
+      [disabled]="submitting()"
+    >
+      {{ editing ? 'Cancelar' : 'Limpiar' }}
+    </ion-button>
+    <ion-button type="submit" expand="block" color="primary" [disabled]="submitting()">
+      <ion-spinner *ngIf="submitting()" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!submitting()" name="save-outline" slot="start"></ion-icon>
+      {{ submitting() ? 'Guardando…' : editing ? 'Actualizar reporte' : 'Guardar reporte' }}
+    </ion-button>
+  </div>
+</form>

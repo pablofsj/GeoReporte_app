@@ -1,0 +1,178 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button aria-label="Abrir menú"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Reportes</ion-title>
+    <ion-buttons slot="end">
+      <span
+        class="network-chip toolbar-network"
+        [class.network-chip--online]="network.online()"
+        [class.network-chip--offline]="!network.online()"
+      >
+        <ion-icon [name]="network.online() ? 'wifi' : 'cloud-offline-outline'" aria-hidden="true"></ion-icon>
+        <span class="network-text">{{ network.online() ? 'En línea' : 'Offline' }}</span>
+      </span>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content pullingText="Actualizar reportes" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-searchbar
+    [value]="searchInput()"
+    placeholder="Buscar por título o dirección"
+    debounce="0"
+    animated="true"
+    (ionInput)="onSearch($event)"
+    (ionClear)="onSearch($event)"
+    aria-label="Buscar reportes"
+  ></ion-searchbar>
+
+  <div class="filters">
+    <ion-segment
+      scrollable="true"
+      [value]="reports.filterStatus()"
+      (ionChange)="onStatusChange($event)"
+      aria-label="Filtrar por estado"
+    >
+      <ion-segment-button *ngFor="let status of statusFilters" [value]="status">
+        <ion-label>{{ status === 'todos' ? 'Todos' : statusLabels[status] }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="filter-row">
+      <ion-select
+        class="category-select"
+        [value]="reports.filterCategory()"
+        interface="popover"
+        cancelText="Cancelar"
+        okText="Aplicar"
+        (ionChange)="onCategoryChange($event)"
+        aria-label="Filtrar por categoría"
+      >
+        <ion-select-option value="todas">Todas las categorías</ion-select-option>
+        <ion-select-option *ngFor="let category of categories" [value]="category">
+          {{ categoryLabels[category] }}
+        </ion-select-option>
+      </ion-select>
+      <span class="results-count">{{ reports.filteredReports().length }} resultado(s)</span>
+      <ion-button
+        *ngIf="hasActiveFilters()"
+        fill="clear"
+        size="small"
+        (click)="clearFilters()"
+      >
+        <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+        Limpiar
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="error-banner" *ngIf="reports.error() as error" role="alert">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <span>{{ error }}</span>
+    <ion-button fill="clear" size="small" (click)="retry()">Reintentar</ion-button>
+  </div>
+
+  <div class="skeleton-list" *ngIf="initialLoading()" aria-label="Cargando reportes">
+    <ion-card *ngFor="let item of [1, 2, 3]">
+      <ion-card-content class="skeleton-card">
+        <ion-skeleton-text animated class="skeleton-thumb"></ion-skeleton-text>
+        <div class="skeleton-lines">
+          <ion-skeleton-text animated style="width: 75%; height: 18px"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 55%; height: 14px"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 90%; height: 12px"></ion-skeleton-text>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-container *ngIf="!initialLoading()">
+    <div class="empty-state" *ngIf="reports.reports().length === 0">
+      <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+      <h2>Aún no hay reportes</h2>
+      <p>Registra la primera incidencia con foto y ubicación. Funciona incluso sin conexión.</p>
+      <ion-button color="primary" (click)="createReport()">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Crear primer reporte
+      </ion-button>
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="reports.reports().length > 0 && reports.filteredReports().length === 0"
+    >
+      <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin coincidencias</h2>
+      <p>No encontramos reportes con esos filtros o términos de búsqueda.</p>
+      <ion-button fill="outline" color="primary" (click)="clearFilters()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Limpiar filtros
+      </ion-button>
+    </div>
+
+    <ion-list *ngIf="visibleReports().length > 0" class="reports-list">
+      <ion-card
+        *ngFor="let report of visibleReports(); trackBy: trackById"
+        button="true"
+        class="report-card"
+        (click)="openReport(report)"
+      >
+        <ion-item lines="none" class="report-item">
+          <ion-thumbnail slot="start" class="report-thumb">
+            <img
+              *ngIf="report.photo"
+              [src]="report.photo"
+              [alt]="'Evidencia fotográfica de ' + report.title"
+            />
+            <div *ngIf="!report.photo" class="thumb-placeholder">
+              <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+            </div>
+          </ion-thumbnail>
+          <ion-label class="report-info">
+            <div class="report-top">
+              <h2>{{ report.title }}</h2>
+              <span class="sync-badge sync-badge--{{ report.syncState }}">
+                {{ syncStateLabel(report) }}
+              </span>
+            </div>
+            <div class="chip-row">
+              <ion-chip class="status-chip--{{ report.status }}">{{ statusLabel(report.status) }}</ion-chip>
+              <ion-chip class="priority-chip--{{ report.priority }}">{{ priorityLabel(report.priority) }}</ion-chip>
+              <ion-chip class="category-chip">{{ categoryLabel(report.category) }}</ion-chip>
+            </div>
+            <p class="report-meta">
+              <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+              {{ formatDate(report.createdAt) }}
+            </p>
+            <p class="report-meta">
+              <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+              {{ report.address || formatCoordinates(report.latitude, report.longitude) }}
+            </p>
+          </ion-label>
+        </ion-item>
+      </ion-card>
+    </ion-list>
+
+    <ion-infinite-scroll
+      *ngIf="hasMore()"
+      (ionInfinite)="onInfinite($event)"
+      threshold="120px"
+    >
+      <ion-infinite-scroll-content
+        loadingSpinner="crescent"
+        loadingText="Cargando más reportes…"
+      ></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </ng-container>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="primary" routerLink="/tabs/nuevo" aria-label="Crear nuevo reporte">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

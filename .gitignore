@@ -1,0 +1,25 @@
+# Dependencias y artefactos generados
+/node_modules
+/www
+/dist
+/.angular
+/npm-debug.log*
+/.idea
+/.vscode/*
+!/.vscode/extensions.json
+
+# Android / iOS generados
+/android/.gradle
+/android/build
+/android/app/build
+/android/app/src/main/assets/public
+/android/app/src/main/assets/capacitor.config.json
+/android/capacitor-cordova-android-plugins/build
+/android/local.properties
+/ios/App/Pods
+/ios/App/build
+/ios/App/App/public
+/ios/App/App/capacitor.config.json
+
+# Contexto local para agentes (no debe subirse al repositorio online)
+/AGENTS.md

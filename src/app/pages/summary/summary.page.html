@@ -1,0 +1,109 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button aria-label="Abrir menú"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Resumen</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="summary-body">
+    <div
+      class="offline-banner"
+      *ngIf="!network.online()"
+      role="status"
+    >
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <span>Modo offline: los reportes se guardan en caché local y se sincronizarán al recuperar señal.</span>
+    </div>
+
+    <div class="total-card">
+      <div>
+        <span class="total-label">Reportes registrados</span>
+        <strong class="total-value">{{ reports.stats().total }}</strong>
+      </div>
+      <div class="total-icon">
+        <ion-icon name="documents-outline" aria-hidden="true"></ion-icon>
+      </div>
+    </div>
+
+    <ion-grid class="metrics-grid">
+      <ion-row>
+        <ion-col size="6" *ngFor="let card of statusCards(); trackBy: trackByStatus">
+          <div class="metric-card metric-card--{{ card.status }}">
+            <ion-icon [name]="card.icon" aria-hidden="true"></ion-icon>
+            <strong>{{ card.count }}</strong>
+            <span>{{ card.label }}</span>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <ion-card>
+      <ion-card-content>
+        <h2 class="section-title">Estado de sincronización</h2>
+        <div class="sync-grid">
+          <div class="sync-item">
+            <span class="sync-label">Conectividad</span>
+            <span
+              class="network-chip"
+              [class.network-chip--online]="network.online()"
+              [class.network-chip--offline]="!network.online()"
+            >
+              {{ network.online() ? 'En línea' : 'Sin conexión' }}
+            </span>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Reportes sincronizados</span>
+            <strong>{{ reports.stats().synced }}</strong>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Pendientes en cola</span>
+            <strong class="pending-value">{{ reports.queueCount() }}</strong>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Última sincronización</span>
+            <strong>{{ reports.lastSync() ? formatDate(reports.lastSync()!) : 'Pendiente' }}</strong>
+          </div>
+        </div>
+        <ion-button expand="block" color="primary" (click)="syncNow()" [disabled]="reports.syncing()">
+          <ion-spinner *ngIf="reports.syncing()" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!reports.syncing()" name="sync-outline" slot="start"></ion-icon>
+          {{ reports.syncing() ? 'Sincronizando…' : 'Sincronizar ahora' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <h2 class="section-title">Incidencias por categoría</h2>
+        <div class="category-row" *ngFor="let item of reports.stats().byCategory; trackBy: trackByCategory">
+          <div class="category-head">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <div class="category-track" role="img" [attr.aria-label]="item.label + ': ' + item.count + ' reportes'">
+            <div class="category-bar" [style.width.%]="barWidth(item.count)"></div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <h2 class="section-title">Evidencia capturada y API</h2>
+        <div class="evidence-row">
+          <span><ion-icon name="camera-outline" aria-hidden="true"></ion-icon> {{ reports.stats().withPhoto }} con foto</span>
+          <span><ion-icon name="navigate-outline" aria-hidden="true"></ion-icon> {{ reports.stats().withLocation }} con GPS</span>
+        </div>
+        <p class="api-line" *ngIf="apiMonitor.lastCall() as call">
+          Última API: {{ call.method }} · HTTP {{ call.status }} · {{ call.latencyMs }} ms
+          <br />
+          <span>{{ call.endpoint }}</span>
+        </p>
+        <p class="api-line" *ngIf="!apiMonitor.lastCall()">Aún no se registran llamadas a la API.</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,116 @@
+/* GeoReporte · tokens de diseño (principios UI: jerarquía, contraste, ritmo y proporción) */
+:root {
+  /* Paleta de marca */
+  --ion-color-primary: #0b6477;
+  --ion-color-primary-rgb: 11, 100, 119;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a5869;
+  --ion-color-primary-tint: #237484;
+
+  --ion-color-secondary: #0f766e;
+  --ion-color-secondary-rgb: 15, 118, 110;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0d685f;
+  --ion-color-secondary-tint: #27847d;
+
+  --ion-color-success: #157347;
+  --ion-color-success-rgb: 21, 115, 71;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #126540;
+  --ion-color-success-tint: #2c8159;
+
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc641e;
+
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c03333;
+
+  --ion-color-medium: #52646d;
+  --ion-color-medium-rgb: 82, 100, 109;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #485860;
+  --ion-color-medium-tint: #63747d;
+
+  --ion-color-dark: #102a33;
+  --ion-color-dark-rgb: 16, 42, 51;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0e252d;
+  --ion-color-dark-tint: #283f47;
+
+  --ion-color-light: #eef4f6;
+  --ion-color-light-rgb: 238, 244, 246;
+  --ion-color-light-contrast: #102a33;
+  --ion-color-light-contrast-rgb: 16, 42, 51;
+  --ion-color-light-shade: #d1d7d8;
+  --ion-color-light-tint: #f0f5f7;
+
+  /* Tokens semánticos de GeoReporte */
+  --gr-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --gr-bg: #eef3f5;
+  --gr-surface: #ffffff;
+  --gr-surface-alt: #f7fafb;
+  --gr-border: #d5e0e4;
+  --gr-text: #102a33;
+  --gr-text-muted: #48616c;
+  --gr-primary: var(--ion-color-primary);
+  --gr-primary-soft: #e0f1f4;
+  --gr-focus: #f59e0b;
+
+  /* Espaciado rítmico (escala de 4 px) */
+  --gr-space-1: 4px;
+  --gr-space-2: 8px;
+  --gr-space-3: 12px;
+  --gr-space-4: 16px;
+  --gr-space-5: 20px;
+  --gr-space-6: 24px;
+
+  /* Radios, sombras y proporción táctil */
+  --gr-radius-sm: 10px;
+  --gr-radius-md: 16px;
+  --gr-radius-lg: 22px;
+  --gr-shadow-card: 0 6px 18px rgba(16, 42, 51, 0.08);
+  --gr-touch-min: 44px;
+  --gr-thumb: 72px;
+
+  /* Estados con contraste textual y cromático */
+  --gr-status-pendiente-bg: #fef3c7;
+  --gr-status-pendiente-fg: #92400e;
+  --gr-status-revision-bg: #dbeafe;
+  --gr-status-revision-fg: #1e40af;
+  --gr-status-resuelto-bg: #dcfce7;
+  --gr-status-resuelto-fg: #166534;
+  --gr-sync-pending-bg: #fef3c7;
+  --gr-sync-pending-fg: #92400e;
+  --gr-sync-error-bg: #fee2e2;
+  --gr-sync-error-fg: #991b1b;
+  --gr-sync-ok-bg: #dcfce7;
+  --gr-sync-ok-fg: #166534;
+  --gr-offline-bg: #fee2e2;
+  --gr-offline-fg: #991b1b;
+  --gr-online-bg: #dcfce7;
+  --gr-online-fg: #166534;
+
+  --ion-background-color: var(--gr-bg);
+  --ion-background-color-rgb: 238, 243, 245;
+  --ion-text-color: var(--gr-text);
+  --ion-text-color-rgb: 16, 42, 51;
+  --ion-font-family: var(--gr-font-family);
+  --ion-toolbar-background: var(--gr-surface);
+  --ion-toolbar-color: var(--gr-text);
+  --ion-item-background: var(--gr-surface);
+  --ion-card-background: var(--gr-surface);
+  --ion-border-color: var(--gr-border);
+}

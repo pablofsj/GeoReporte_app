@@ -1,0 +1,12 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/reportes" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Editar reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-report-form *ngIf="reportId() as id" [reportId]="id"></app-report-form>
+</ion-content>

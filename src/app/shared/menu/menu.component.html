@@ -1,0 +1,68 @@
+<ion-menu contentId="main-content" type="overlay">
+  <ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>GeoReporte</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    <div class="menu-hero">
+      <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+      <div>
+        <strong>Incidencias urbanas</strong>
+        <span>Registra y da seguimiento en terreno</span>
+      </div>
+    </div>
+
+    <div class="menu-status">
+      <span
+        class="network-chip"
+        [class.network-chip--online]="network.online()"
+        [class.network-chip--offline]="!network.online()"
+      >
+        <ion-icon [name]="network.online() ? 'wifi' : 'cloud-offline-outline'" aria-hidden="true"></ion-icon>
+        {{ network.online() ? 'En línea' : 'Sin conexión' }}
+      </span>
+      <span
+        class="sync-badge"
+        [class.sync-badge--synced]="reports.queueCount() === 0 && !reports.syncing()"
+        [class.sync-badge--pending]="reports.queueCount() > 0 || reports.syncing()"
+      >
+        {{ reports.syncing() ? 'Sincronizando…' : reports.queueCount() + ' pendiente(s)' }}
+      </span>
+    </div>
+
+    <ion-list lines="none" class="menu-list">
+      <ion-list-header>Filtros rápidos</ion-list-header>
+      <ion-item
+        button
+        *ngFor="let filter of quickFilters; trackBy: trackByValue"
+        (click)="quickFilter(filter.value)"
+        [class.menu-item--active]="reports.filterStatus() === filter.value"
+      >
+        <ion-icon [name]="filter.icon" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>{{ filter.label }}</ion-label>
+      </ion-item>
+
+      <ion-list-header>Sincronización y ajustes</ion-list-header>
+      <ion-item button (click)="syncNow()" [disabled]="reports.syncing()">
+        <ion-icon name="sync-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>{{ reports.syncing() ? 'Sincronizando…' : 'Sincronizar ahora' }}</ion-label>
+        <ion-spinner *ngIf="reports.syncing()" name="dots" slot="end"></ion-spinner>
+      </ion-item>
+      <ion-item button (click)="showCacheInfo()">
+        <ion-icon name="cloud-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>Red y caché local</ion-label>
+      </ion-item>
+      <ion-item button (click)="showAbout()">
+        <ion-icon name="information-circle-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>Acerca de GeoReporte</ion-label>
+      </ion-item>
+    </ion-list>
+
+    <div class="menu-footer">
+      <span>{{ reports.stats().total }} reportes en caché</span>
+      <span *ngIf="reports.lastSync()">Última sync: {{ formatDate(reports.lastSync()!) }}</span>
+    </div>
+  </ion-content>
+</ion-menu>

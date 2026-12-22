@@ -1,0 +1,17 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" class="app-tab-bar">
+    <ion-tab-button tab="reportes" href="/tabs/reportes">
+      <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Reportes</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="nuevo" href="/tabs/nuevo">
+      <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Nuevo</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="resumen" href="/tabs/resumen">
+      <ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Resumen</ion-label>
+      <ion-badge *ngIf="reports.pendingCount() > 0" color="warning">{{ reports.pendingCount() }}</ion-badge>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
