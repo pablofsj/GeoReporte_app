@@ -337,21 +337,21 @@ Android 16 (`Medium_Phone_API_36`, 1080×2400) con GPS simulado (`adb emu geo fi
 | --- | --- |
 | ![Listado](docs/screenshots/01-reportes-lista.png) | ![Formulario](docs/screenshots/02-formulario.png) |
 
-| Detalle con foto, dirección y clima | Menú lateral |
+| Detalle · Bache | Detalle · Luminaria apagada |
 | --- | --- |
-| ![Detalle](docs/screenshots/03-detalle.png) | ![Menú](docs/screenshots/04-menu.png) |
+| ![Detalle bache](docs/screenshots/03-detalle.png) | ![Detalle luminaria](docs/screenshots/03b-detalle-luminaria.png) |
 
-| Resumen | Modo offline con cola |
+| Menú lateral | Resumen |
 | --- | --- |
-| ![Resumen](docs/screenshots/05-resumen.png) | ![Offline](docs/screenshots/06-offline.png) |
+| ![Menú](docs/screenshots/04-menu.png) | ![Resumen](docs/screenshots/05-resumen.png) |
 
-| Validación del formulario | Confirmación de eliminación |
+| Modo offline con cola | Validación del formulario |
 | --- | --- |
-| ![Validación](docs/screenshots/07-validacion.png) | ![Eliminar](docs/screenshots/08-confirmar-eliminar.png) |
+| ![Offline](docs/screenshots/06-offline.png) | ![Validación](docs/screenshots/07-validacion.png) |
 
-| Emulador Android · Reportes | Emulador Android · Formulario + GPS | Emulador Android · Resumen |
-| --- | --- | --- |
-| ![Emulador reportes](docs/screenshots/09-emulador-android-reportes.png) | ![Emulador formulario](docs/screenshots/10-emulador-android-formulario-gps.png) | ![Emulador resumen](docs/screenshots/11-emulador-android-resumen.png) |
+| Confirmación de eliminación | Emulador Android · Formulario + GPS |
+| --- | --- |
+| ![Eliminar](docs/screenshots/08-confirmar-eliminar.png) | ![Emulador formulario](docs/screenshots/10-emulador-android-formulario-gps.png) |
 
 Diagramas y capturas anotadas para el informe: `docs/diagramas/arquitectura_georeporte.png`,
 `docs/diagramas/flujo_offline.png`, `docs/diagramas/B1_principios_ui.png`,
